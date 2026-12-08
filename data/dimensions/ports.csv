@@ -1,0 +1,13 @@
+port_id,port_name,coast
+P01,Tabarka,north
+P02,Bizerte,north
+P03,La Goulette,north
+P04,Kelibia,east
+P05,Sousse,east
+P06,Monastir,east
+P07,Mahdia,east
+P08,Chebba,east
+P09,Sfax,south
+P10,Kerkennah,south
+P11,Gabes,south
+P12,Zarzis,south

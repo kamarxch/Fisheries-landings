@@ -1,0 +1,13 @@
+species_id,species_name,species_group
+S01,Sardine,small_pelagic
+S02,European anchovy,small_pelagic
+S03,Mackerel,small_pelagic
+S04,Atlantic horse mackerel,small_pelagic
+S05,European hake,demersal
+S06,Red mullet,demersal
+S07,Common octopus,cephalopod
+S08,Cuttlefish,cephalopod
+S09,White seabream,demersal
+S10,Gilthead seabream,demersal
+S11,Bluefin tuna,large_pelagic
+S12,Common shrimp,crustacean

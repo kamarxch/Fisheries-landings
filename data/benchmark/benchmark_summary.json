@@ -1,0 +1,10 @@
+{
+    "dataset": "hdfs://namenode:9000/fisheries/clean/landings",
+    "uncached_execution_seconds": 9.433,
+    "cached_execution_seconds": 2.674,
+    "uncached_groups": 20,
+    "cached_groups": 20,
+    "partitions": 4,
+    "cache_used": true,
+    "speedup_ratio": 3.528
+}

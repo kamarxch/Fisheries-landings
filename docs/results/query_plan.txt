@@ -1,0 +1,46 @@
+LOGICAL AND PHYSICAL QUERY EXECUTION PLAN
+============================================================
+== Parsed Logical Plan ==
+'Aggregate ['year, 'species_group], ['year, 'species_group, 'sum('catch_t) AS total_catch_t#19, 'sum('value_eur) AS total_value_eur#20, 'count(*) AS landing_count#21]
++- Relation [landing_id#0,landing_date#1,year#2,month#3,port_id#4,port_name#5,coast#6,vessel_id#7,fleet_segment#8,species_id#9,species_name#10,species_group#11,fishing_zone_id#12,fishing_zone#13,catch_t#14,value_eur#15,price_per_kg_eur#16,fishing_days#17,juvenile_catch_t#18] parquet
+
+== Analyzed Logical Plan ==
+year: int, species_group: string, total_catch_t: double, total_value_eur: double, landing_count: bigint
+Aggregate [year#2, species_group#11], [year#2, species_group#11, sum(catch_t#14) AS total_catch_t#19, sum(value_eur#15) AS total_value_eur#20, count(1) AS landing_count#21L]
++- Relation [landing_id#0,landing_date#1,year#2,month#3,port_id#4,port_name#5,coast#6,vessel_id#7,fleet_segment#8,species_id#9,species_name#10,species_group#11,fishing_zone_id#12,fishing_zone#13,catch_t#14,value_eur#15,price_per_kg_eur#16,fishing_days#17,juvenile_catch_t#18] parquet
+
+== Optimized Logical Plan ==
+Aggregate [year#2, species_group#11], [year#2, species_group#11, sum(catch_t#14) AS total_catch_t#19, sum(value_eur#15) AS total_value_eur#20, count(1) AS landing_count#21L]
++- Project [year#2, species_group#11, catch_t#14, value_eur#15]
+   +- Relation [landing_id#0,landing_date#1,year#2,month#3,port_id#4,port_name#5,coast#6,vessel_id#7,fleet_segment#8,species_id#9,species_name#10,species_group#11,fishing_zone_id#12,fishing_zone#13,catch_t#14,value_eur#15,price_per_kg_eur#16,fishing_days#17,juvenile_catch_t#18] parquet
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- HashAggregate(keys=[year#2, species_group#11], functions=[sum(catch_t#14), sum(value_eur#15), count(1)], output=[year#2, species_group#11, total_catch_t#19, total_value_eur#20, landing_count#21L])
+   +- Exchange hashpartitioning(year#2, species_group#11, 200), ENSURE_REQUIREMENTS, [plan_id=18]
+      +- HashAggregate(keys=[year#2, species_group#11], functions=[partial_sum(catch_t#14), partial_sum(value_eur#15), partial_count(1)], output=[year#2, species_group#11, sum#48, sum#49, count#50L])
+         +- FileScan parquet [year#2,species_group#11,catch_t#14,value_eur#15] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://namenode:9000/fisheries/clean/landings], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<year:int,species_group:string,catch_t:double,value_eur:double>
+
+
+FORMATTED EXECUTION PLAN
+============================================================
+== Parsed Logical Plan ==
+'Aggregate ['year, 'species_group], ['year, 'species_group, 'sum('catch_t) AS total_catch_t#19, 'sum('value_eur) AS total_value_eur#20, 'count(*) AS landing_count#21]
++- Relation [landing_id#0,landing_date#1,year#2,month#3,port_id#4,port_name#5,coast#6,vessel_id#7,fleet_segment#8,species_id#9,species_name#10,species_group#11,fishing_zone_id#12,fishing_zone#13,catch_t#14,value_eur#15,price_per_kg_eur#16,fishing_days#17,juvenile_catch_t#18] parquet
+
+== Analyzed Logical Plan ==
+year: int, species_group: string, total_catch_t: double, total_value_eur: double, landing_count: bigint
+Aggregate [year#2, species_group#11], [year#2, species_group#11, sum(catch_t#14) AS total_catch_t#19, sum(value_eur#15) AS total_value_eur#20, count(1) AS landing_count#21L]
++- Relation [landing_id#0,landing_date#1,year#2,month#3,port_id#4,port_name#5,coast#6,vessel_id#7,fleet_segment#8,species_id#9,species_name#10,species_group#11,fishing_zone_id#12,fishing_zone#13,catch_t#14,value_eur#15,price_per_kg_eur#16,fishing_days#17,juvenile_catch_t#18] parquet
+
+== Optimized Logical Plan ==
+Aggregate [year#2, species_group#11], [year#2, species_group#11, sum(catch_t#14) AS total_catch_t#19, sum(value_eur#15) AS total_value_eur#20, count(1) AS landing_count#21L]
++- Project [year#2, species_group#11, catch_t#14, value_eur#15]
+   +- Relation [landing_id#0,landing_date#1,year#2,month#3,port_id#4,port_name#5,coast#6,vessel_id#7,fleet_segment#8,species_id#9,species_name#10,species_group#11,fishing_zone_id#12,fishing_zone#13,catch_t#14,value_eur#15,price_per_kg_eur#16,fishing_days#17,juvenile_catch_t#18] parquet
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- HashAggregate(keys=[year#2, species_group#11], functions=[sum(catch_t#14), sum(value_eur#15), count(1)], output=[year#2, species_group#11, total_catch_t#19, total_value_eur#20, landing_count#21L])
+   +- Exchange hashpartitioning(year#2, species_group#11, 200), ENSURE_REQUIREMENTS, [plan_id=18]
+      +- HashAggregate(keys=[year#2, species_group#11], functions=[partial_sum(catch_t#14), partial_sum(value_eur#15), partial_count(1)], output=[year#2, species_group#11, sum#48, sum#49, count#50L])
+         +- FileScan parquet [year#2,species_group#11,catch_t#14,value_eur#15] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://namenode:9000/fisheries/clean/landings], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<year:int,species_group:string,catch_t:double,value_eur:double>

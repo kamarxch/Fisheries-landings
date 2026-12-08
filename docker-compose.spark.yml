@@ -1,0 +1,143 @@
+﻿
+services:
+  spark-master:
+    image: quay.io/jupyter/pyspark-notebook:latest
+    container_name: fisheries-spark-master
+    command:
+      - bash
+      - -c
+      - 'mkdir -p /tmp/spark-logs && export SPARK_LOG_DIR=/tmp/spark-logs && "$$SPARK_HOME/sbin/start-master.sh" && tail -f /dev/null'
+    ports:
+      - "7077:7077"
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+      - ./hadoop-conf:/opt/hadoop-config:ro
+    environment:
+      HADOOP_CONF_DIR: /opt/hadoop-config
+      SPARK_LOCAL_IP: spark-master
+    networks:
+      - hadoop-net
+    mem_limit: 512m
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://spark-master:8080', timeout=5)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  spark-worker-1:
+    image: quay.io/jupyter/pyspark-notebook:latest
+    container_name: fisheries-spark-worker-1
+    command:
+      - bash
+      - -c
+      - 'mkdir -p /tmp/spark-logs /tmp/spark-work && export SPARK_LOG_DIR=/tmp/spark-logs && "$$SPARK_HOME/sbin/start-worker.sh" --work-dir /tmp/spark-work --cores 2 --memory 640m spark://spark-master:7077 && tail -f /dev/null'
+    depends_on:
+      - spark-master
+    volumes:
+      - ./data:/data
+      - ./hadoop-conf:/opt/hadoop-config:ro
+    environment:
+      HADOOP_CONF_DIR: /opt/hadoop-config
+      SPARK_LOCAL_IP: spark-worker-1
+    networks:
+      - hadoop-net
+    mem_limit: 768m
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://spark-worker-1:8081', timeout=5)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  spark-worker-2:
+    image: quay.io/jupyter/pyspark-notebook:latest
+    container_name: fisheries-spark-worker-2
+    command:
+      - bash
+      - -c
+      - 'mkdir -p /tmp/spark-logs /tmp/spark-work && export SPARK_LOG_DIR=/tmp/spark-logs && "$$SPARK_HOME/sbin/start-worker.sh" --work-dir /tmp/spark-work --cores 2 --memory 640m spark://spark-master:7077 && tail -f /dev/null'
+    depends_on:
+      - spark-master
+    volumes:
+      - ./data:/data
+      - ./hadoop-conf:/opt/hadoop-config:ro
+    environment:
+      HADOOP_CONF_DIR: /opt/hadoop-config
+      SPARK_LOCAL_IP: spark-worker-2
+    networks:
+      - hadoop-net
+    mem_limit: 768m
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://spark-worker-2:8081', timeout=5)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  spark-driver:
+    image: quay.io/jupyter/pyspark-notebook:latest
+    container_name: fisheries-spark-driver
+    command:
+      - bash
+      - -c
+      - 'mkdir -p /tmp/spark-logs && tail -f /dev/null'
+    depends_on:
+      - spark-master
+    volumes:
+      - ./jobs:/opt/spark-jobs
+      - ./data:/data
+      - ./hadoop-conf:/opt/hadoop-config:ro
+    environment:
+      HADOOP_CONF_DIR: /opt/hadoop-config
+      SPARK_HOME: /usr/local/spark
+      SPARK_MASTER: spark://spark-master:7077
+      SPARK_LOCAL_IP: fisheries-spark-driver
+      PYTHONPATH: /usr/local/spark/python:/usr/local/spark/python/lib/py4j-0.10.9.9-src.zip
+      PYSPARK_PYTHON: /opt/conda/bin/python
+      PYSPARK_DRIVER_PYTHON: /opt/conda/bin/python
+      PYSPARK_SUBMIT_ARGS: --master spark://spark-master:7077 pyspark-shell
+    networks:
+      - hadoop-net
+    mem_limit: 1024m
+    healthcheck:
+      disable: true
+
+  dashboard:
+    build: ./dashboard
+    container_name: fisheries-dashboard
+    ports:
+      - "8501:8501"
+    depends_on:
+      - spark-master
+    environment:
+      WEBHDFS_URL: http://namenode:9870
+      FISHERIES_GOLD_PATH: /fisheries/gold
+      LANDINGS_GOLD_DATASET: landings_monthly
+      DASHBOARD_ADMIN_USER: ${DASHBOARD_ADMIN_USER}
+      DASHBOARD_ADMIN_PASSWORD: ${DASHBOARD_ADMIN_PASSWORD}
+      DASHBOARD_PORT_USER: ${DASHBOARD_PORT_USER}
+      DASHBOARD_PORT_PASSWORD: ${DASHBOARD_PORT_PASSWORD}
+      DASHBOARD_PORT_NAME: ${DASHBOARD_PORT_NAME}
+    networks:
+      - hadoop-net
+    mem_limit: 384m
+
+networks:
+  hadoop-net:
+    external: true
+    name: bigdata-lab_hadoop-net
+

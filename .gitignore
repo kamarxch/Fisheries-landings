@@ -1,0 +1,44 @@
+﻿# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+
+# Generated datasets
+data/raw/*
+!data/raw/.gitkeep
+
+data/clean/*
+!data/clean/.gitkeep
+
+data/curated/*
+!data/curated/.gitkeep
+
+data/gold/*
+!data/gold/.gitkeep
+
+data/rejects/*
+!data/rejects/.gitkeep
+
+# Hadoop and Spark temporary outputs
+*.crc
+*.log
+spark-warehouse/
+metastore_db/
+
+# Local backups
+*.backup
+*.encoding-backup

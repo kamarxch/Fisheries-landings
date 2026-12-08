@@ -1,0 +1,8 @@
+{
+    "csv_records": 1000000,
+    "parquet_records": 1000000,
+    "csv_read_seconds": 23.599,
+    "parquet_read_seconds": 7.1,
+    "record_counts_match": true,
+    "csv_to_parquet_speed_ratio": 3.324
+}
